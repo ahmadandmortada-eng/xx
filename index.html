@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<title>Room 98</title>
+<meta name="claude:search" content="A personal website that opens on a black screen with one word, Enter. It fades into a dim Y2K page with a music player (play, skip, previous, shuffle, volume, track list), a real visitor counter, an optional Spotify embed and a form for sending anonymous messages. Retro, melancholic, lo-fi personal homepage.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Silkscreen&family=VT323&display=swap">
+<style>
+/* Layout: black gate with one word. Behind it a dark column: hero, player window, drifting memory lines, about window, optional Spotify window, anonymous message window. */
+:root {
+  --bg: #050407;
+  --fg: #cfcbe0;
+  --dim: #6f6a86;
+  --accent: #9ff0d8;
+  --pink: #e7a3d6;
+  --win: #1c1a26;
+  --hi: #4a4660;
+  --lo: #0b0a10;
+  --well: #0d0b14;
+  --t1: #2a2860;
+  --t2: #5b59a0;
+  --f-body: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --f-px: 'VT323', ui-monospace, monospace;
+  --f-lbl: 'Silkscreen', ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.7; margin: 0; }
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 95;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.2) 0 1px, transparent 1px 3px);
+}
+:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+input[type="range"] { accent-color: var(--accent); }
+
+/* gate */
+#gate { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; align-content: center; gap: 14px; transition: opacity 2.4s ease; }
+#gate.out { opacity: 0; pointer-events: none; }
+#enter { background: none; border: 0; cursor: pointer; color: var(--fg); font-family: var(--f-px); font-size: clamp(44px, 10vw, 80px); letter-spacing: .32em; padding: 8px 8px 8px calc(8px + .32em);
+  text-shadow: 2px 0 rgba(231,163,214,.7), -2px 0 rgba(159,240,216,.7); animation: flick 6s steps(1) infinite; }
+#enter:hover { color: #fff; }
+.hint { font-family: var(--f-lbl); font-size: 11px; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; }
+@keyframes flick { 0%, 90%, 94%, 100% { opacity: 1; } 91% { opacity: .55; } 92% { opacity: 1; } 93% { opacity: .7; } }
+
+/* site */
+#dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#site { position: relative; z-index: 1; }
+.col { max-width: 760px; margin: 0 auto; display: grid; gap: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-block: 56px 96px; }
+.name { font-family: var(--f-px); font-size: clamp(44px, 11vw, 92px); line-height: .95; margin: 0; letter-spacing: .02em; overflow-wrap: anywhere;
+  text-shadow: 3px 0 rgba(231,163,214,.8), -3px 0 rgba(159,240,216,.8); animation: glitch 6s steps(1) infinite; }
+@keyframes glitch { 0%, 93%, 100% { text-shadow: 3px 0 rgba(231,163,214,.8), -3px 0 rgba(159,240,216,.8); transform: none; } 95% { text-shadow: -6px 1px rgba(231,163,214,.8), 6px -1px rgba(159,240,216,.8); transform: translateX(2px); } 97% { text-shadow: 5px -1px rgba(231,163,214,.8), -5px 1px rgba(159,240,216,.8); transform: translateX(-2px); } }
+.sub { font-family: var(--f-px); font-size: clamp(22px, 4vw, 28px); color: var(--accent); margin: 14px 0 0; }
+.strip { margin: 22px 0 28px; font-family: var(--f-px); font-size: 22px; color: var(--dim); }
+.strip b { color: var(--accent); font-weight: 400; }
+
+.mem { list-style: none; margin: 72px 0 80px; padding: 0; display: grid; gap: 34px; }
+.mem li { font-family: var(--f-px); font-size: clamp(26px, 5.2vw, 42px); line-height: 1.1; color: var(--fg); max-width: 22em;
+  animation: drift 11s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.mem li:nth-child(even) { margin-left: clamp(0px, 10vw, 90px); color: #a9a4c0; }
+.mem li:nth-child(3n) { color: var(--pink); }
+@keyframes drift { from { opacity: .5; filter: blur(1.4px); transform: translateX(0); } to { opacity: 1; filter: blur(0); transform: translateX(10px); } }
+
+.win { background: var(--win); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); box-shadow: 5px 5px 0 #000; margin-bottom: 40px; min-width: 0; }
+.win[hidden] { display: none; }
+.tb { padding: 3px 8px; background: linear-gradient(90deg, var(--t1), var(--t2)); font-family: var(--f-lbl); font-size: 13px; letter-spacing: .04em; color: #fff; }
+.wb { padding: 18px; display: grid; gap: 14px; }
+.inset { background: var(--well); border: 2px solid; border-color: var(--lo) var(--hi) var(--hi) var(--lo); padding: 14px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 18px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--dim); font-family: var(--f-lbl); font-size: 12px; align-self: center; text-transform: uppercase; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.wb p { margin: 0; max-width: 62ch; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row .k { color: var(--dim); font-size: 12px; min-width: 6.5em; text-transform: uppercase; letter-spacing: .06em; }
+.row code { font-family: var(--f-px); font-size: 22px; color: var(--accent); user-select: all; overflow-wrap: anywhere; min-width: 0; }
+.btn { font: 600 13px/1 var(--f-body); padding: 9px 14px; background: var(--win); color: var(--fg); cursor: pointer; border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); }
+.btn:active { border-color: var(--lo) var(--hi) var(--hi) var(--lo); transform: translate(1px, 1px); }
+.btn[aria-pressed="true"] { border-color: var(--lo) var(--hi) var(--hi) var(--lo); color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.foot { margin-top: 8px; font-family: var(--f-px); font-size: 20px; color: var(--dim); }
+
+/* player */
+.now { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.meta { min-width: 0; }
+.np { font-family: var(--f-px); font-size: 32px; line-height: 1; color: var(--fg); overflow-wrap: anywhere; }
+.art { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; margin-top: 4px; }
+.cd { width: 46px; height: 46px; border-radius: 50%; flex: none; position: relative;
+  background: conic-gradient(#9ff0d8, #6b69a6, #e7a3d6, #2a2860, #9ff0d8); animation: spin 5s linear infinite; }
+.cd::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--win); border: 2px solid var(--hi); }
+.cd.off { animation-play-state: paused; opacity: .5; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.prog { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-family: var(--f-px); font-size: 20px; color: var(--dim); }
+.prog input { width: 100%; min-width: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vol { display: flex; align-items: center; gap: 8px; margin-left: auto; font-family: var(--f-lbl); font-size: 12px; text-transform: uppercase; color: var(--dim); }
+.vol input { width: 96px; }
+.list { list-style: none; margin: 0; padding: 6px; display: grid; gap: 2px; }
+.list button { width: 100%; text-align: left; background: none; border: 0; color: var(--fg); font: 14px/1.4 var(--f-body); padding: 7px 8px; cursor: pointer; display: flex; gap: 12px; min-width: 0; }
+.list button:hover { background: var(--t1); color: #fff; }
+.list .n { color: var(--dim); font-family: var(--f-px); font-size: 18px; flex: none; }
+.list .tt { min-width: 0; overflow-wrap: anywhere; }
+.list li.on button { color: var(--accent); }
+
+/* anonymous message */
+#msg { width: 100%; min-height: 120px; resize: vertical; color: var(--fg); font: 15px/1.6 var(--f-body); }
+#msg::placeholder { color: var(--dim); }
+.frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.cnt { font-family: var(--f-px); font-size: 20px; color: var(--dim); }
+.stat { min-height: 1.6em; margin-top: 8px; color: var(--accent); font-size: 14px; }
+
+/* HUD */
+.hud { position: fixed; z-index: 90; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
+  font-family: var(--f-px); font-size: 22px; color: var(--dim); line-height: 1.2; text-transform: uppercase; }
+.hud[hidden] { display: none; }
+.hud b { color: var(--accent); font-weight: 400; letter-spacing: .08em; }
+
+@media (prefers-reduced-motion: reduce) {
+  #enter, .name, .mem li, .cd { animation: none; }
+  #gate { transition-duration: .4s; }
+}
+</style>
+
+<div id="gate">
+  <button id="enter" type="button">Enter</button>
+  <span class="hint">sound on</span>
+</div>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<div id="site" inert>
+  <main class="col">
+    <h1 class="name">you've been<br>here before.</h1>
+    <p class="sub">you just don't remember.</p>
+    <div class="strip">time killed <b id="tk">00:00:00</b></div>
+
+    <section class="win" aria-labelledby="t-pl">
+      <div class="tb" id="t-pl">player.exe</div>
+      <div class="wb">
+        <div class="now">
+          <span class="cd off" id="cd" aria-hidden="true"></span>
+          <div class="meta"><div class="np" id="np">&mdash;</div><div class="art" id="art">&nbsp;</div></div>
+        </div>
+        <div class="prog"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+        <div class="ctl">
+          <button class="btn" id="prev" type="button">prev</button>
+          <button class="btn" id="pp" type="button">play</button>
+          <button class="btn" id="nx" type="button">next</button>
+          <button class="btn" id="shuf" type="button" aria-pressed="false">shuffle</button>
+          <label class="vol">vol <input id="vol" type="range" min="0" max="100" value="80"></label>
+        </div>
+        <ol class="list inset" id="list"></ol>
+      </div>
+    </section>
+
+    <ul class="mem">
+      <li style="--d:0s">do you remember the sound the modem made.</li>
+      <li style="--d:-3s">a room lit only by the monitor.</li>
+      <li style="--d:-6s">songs you heard once and never found again.</li>
+      <li style="--d:-2s">the last day of summer. 2003, or maybe 2006.</li>
+      <li style="--d:-8s">a username you still know by heart.</li>
+      <li style="--d:-4s">nobody online. everything saved.</li>
+    </ul>
+
+    <section class="win" id="spot" hidden aria-labelledby="t-sp">
+      <div class="tb" id="t-sp">spotify.exe</div>
+      <div class="wb" id="spot-body"></div>
+    </section>
+
+    <section class="win" aria-labelledby="t-msg">
+      <div class="tb" id="t-msg">anonymous.exe</div>
+      <div class="wb">
+        <p>say what you've been holding back. no name, no email. i only get the words.</p>
+        <form id="msg-form" autocomplete="off">
+          <label class="sr" for="msg">Your message</label>
+          <textarea id="msg" class="inset" maxlength="600" rows="5" placeholder="type here..."></textarea>
+          <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+          <div class="frow"><span class="cnt" id="cnt">0/600</span><button class="btn" id="send" type="submit">send</button></div>
+          <p class="stat" id="stat" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="foot">&copy; 1999&ndash;2026 &middot; best viewed alone at 3am</div>
+  </main>
+</div>
+
+<div class="hud" id="visitors" hidden>visitors <b id="count">&middot;&middot;&middot;&middot;&middot;</b></div>
+
+<script>
+/* ===================== EDIT ME ===================== */
+var CONFIG = {
+  goatcounter: 'ressemblance',  // your GoatCounter code, e.g. 'rassim' for rassim.goatcounter.com (real visitor count)
+  inbox: 'https://discord.com/api/webhooks/1582891846885969970/_BkcxIy-81rKhSIu5g-mcVNpxQq1aIK7Z01jtslIl8MBectvsb7M9viJf0HCkCKj-uEd',  // Discord webhook that receives the anonymous messages
+  spotify: ''       // optional: a Spotify playlist, album or track link, shown as an embedded player
+};
+// Add songs here. file = an mp3 in the same folder; gen = one of the built-in generated loops.
+var TRACKS = [
+  { title: 'besrah w atoh', artist: 'cairokee', file: 'song.mp3' },
+  { title: 'yefraj rabi', artist: 'ultras leones rey', file: 'yefraj-rabi.mp3' },
+  { title: 'obsessed with you', artist: 'central cee', file: 'obsessed-with-you.mp3' },
+  { title: 'foutini', artist: 'bo9al', file: 'foutini.mp3' },
+  { title: 'weed (bloc-notes)', artist: 'exotik ft. artisanmc', file: 'weed.mp3' },
+  { title: 'napoli (remix)', artist: 'flenn x hm', file: 'napoli.mp3' },
+  { title: 'madloum', artist: 'la canon 16 (didin)', file: 'madloum.mp3' }
+];
+/* =================================================== */
+
+(function () {
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- soft bokeh behind the page ---------- */
+  var cv = $('dust'), cx = cv.getContext('2d'), W = 0, H = 0, orbs = [], running = false;
+  function size() { var r = Math.min(window.devicePixelRatio || 1, 1.5); W = cv.width = Math.floor(innerWidth * r); H = cv.height = Math.floor(innerHeight * r); }
+  size(); addEventListener('resize', size);
+  var cols = ['159,240,216', '231,163,214', '107,105,166'];
+  for (var q = 0; q < 34; q++) {
+    orbs.push({ x: Math.random(), y: Math.random(), r: .025 + Math.random() * .07, vx: (Math.random() - .5) * .00007, vy: -.00003 - Math.random() * .00007, c: cols[q % 3], a: .035 + Math.random() * .09 });
+  }
+  function draw() {
+    cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < orbs.length; i++) {
+      var o = orbs[i]; o.x += o.vx; o.y += o.vy;
+      if (o.y < -.15) o.y = 1.15; if (o.x < -.15) o.x = 1.15; if (o.x > 1.15) o.x = -.15;
+      var R = o.r * Math.max(W, H), g = cx.createRadialGradient(o.x * W, o.y * H, 0, o.x * W, o.y * H, R);
+      g.addColorStop(0, 'rgba(' + o.c + ',' + o.a + ')'); g.addColorStop(1, 'rgba(' + o.c + ',0)');
+      cx.fillStyle = g; cx.beginPath(); cx.arc(o.x * W, o.y * H, R, 0, 6.2832); cx.fill();
+    }
+  }
+  function loop() { if (!running) return; draw(); requestAnimationFrame(loop); }
+  draw();
+
+  /* ---------- generated loops ---------- */
+  var PRESETS = {
+    static: { beat: 1.0, lp: 3600, bell: .4, beats: 96, chords: [
+      { r: 41, n: [53, 57, 60, 64] }, { r: 40, n: [52, 55, 59, 62] }, { r: 38, n: [50, 53, 57, 60, 64] }, { r: 36, n: [48, 52, 55, 59, 62] } ] },
+    modem: { beat: 1.25, lp: 2600, bell: .55, beats: 80, chords: [
+      { r: 45, n: [57, 60, 64, 67, 71] }, { r: 41, n: [53, 57, 60, 64] }, { r: 36, n: [52, 55, 59, 64] }, { r: 43, n: [55, 59, 62, 64] } ] },
+    summer: { beat: .9, lp: 4200, bell: .35, beats: 96, chords: [
+      { r: 38, n: [54, 57, 61, 66] }, { r: 35, n: [50, 54, 57, 59] }, { r: 43, n: [55, 59, 62, 66] }, { r: 33, n: [52, 57, 61, 64] } ] }
+  };
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  var P = { i: 0, on: false, shuffle: false, vol: .8, started: false, fails: 0, ctx: null, out: null, ir: null, gen: null, genEl: 0, audio: new Audio() };
+  P.audio.preload = 'auto';
+
+  function ensureCtx() {
+    if (P.ctx) return true;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try {
+      var ctx = new AC();
+      var out = ctx.createGain(); out.gain.value = P.vol * .9;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;
+      out.connect(lp); lp.connect(ctx.destination);
+      var len = Math.floor(ctx.sampleRate * 3.8), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 2.6); }
+      P.ctx = ctx; P.out = out; P.ir = ir; return true;
+    } catch (e) { return false; }
+  }
+
+  function makeGen(pr, onEnd) {
+    var ctx = P.ctx, beat = pr.beat, i;
+    var tg = ctx.createGain(); tg.gain.setValueAtTime(.0001, ctx.currentTime); tg.gain.exponentialRampToValueAtTime(1, ctx.currentTime + 4); tg.connect(P.out);
+    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = pr.lp; tone.Q.value = .4; tone.connect(tg);
+    var conv = ctx.createConvolver(); conv.buffer = P.ir;
+    var wet = ctx.createGain(); wet.gain.value = .55; conv.connect(wet); wet.connect(tone);
+    var bus = ctx.createGain(); bus.connect(tone); bus.connect(conv);
+    var dl = ctx.createDelay(1.5); dl.delayTime.value = beat * .46;
+    var fb = ctx.createGain(); fb.gain.value = .4;
+    var df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 1800;
+    dl.connect(df); df.connect(fb); fb.connect(dl); df.connect(bus);
+    var bellIn = ctx.createGain(); bellIn.connect(bus); bellIn.connect(dl);
+    var lfo = ctx.createOscillator(); lfo.frequency.value = .22;
+    var lg = ctx.createGain(); lg.gain.value = 9; lfo.connect(lg); lfo.start();
+    var nl = ctx.sampleRate * 4, nb = ctx.createBuffer(1, nl, ctx.sampleRate), nd = nb.getChannelData(0);
+    for (i = 0; i < nl; i++) { nd[i] = (Math.random() * 2 - 1) * .012; if (Math.random() < .00012) nd[i] = (Math.random() * 2 - 1) * .9; }
+    var ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200;
+    var ng = ctx.createGain(); ng.gain.value = .035; ns.connect(hp); hp.connect(ng); ng.connect(tg); ns.start();
+
+    function pad(m, t, dur) {
+      var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 800;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.032, t + 2.6);
+      g.gain.setValueAtTime(.032, t + dur - 3); g.gain.linearRampToValueAtTime(.0001, t + dur + 2);
+      [['triangle', -6, 1], ['sawtooth', 7, .35]].forEach(function (p) {
+        var o = ctx.createOscillator(); o.type = p[0]; o.frequency.value = hz(m); o.detune.value = p[1]; lg.connect(o.detune);
+        o.onended = function () { try { lg.disconnect(o.detune); } catch (e) {} };
+        var og = ctx.createGain(); og.gain.value = p[2]; o.connect(og); og.connect(f);
+        o.start(t); o.stop(t + dur + 2.1);
+      });
+      f.connect(g); g.connect(bus);
+    }
+    function bass(m, t, dur) {
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m);
+      var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.1, t + 1.5); g.gain.linearRampToValueAtTime(.0001, t + dur + 1);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 1.1);
+    }
+    function bell(m, t, v) {
+      var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + 2.8);
+      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m);
+      var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = hz(m) * 2.76;
+      var g2 = ctx.createGain(); g2.gain.value = .18;
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bellIn);
+      o.start(t); o2.start(t); o.stop(t + 3); o2.stop(t + 3);
+    }
+
+    var next = ctx.currentTime + .3, n = 0, cur = pr.chords[0], done = false, timer = null;
+    function sched() {
+      while (next < ctx.currentTime + 4) {
+        if (n % 8 === 0) {
+          if (n >= pr.beats && !done) {
+            done = true; clearInterval(timer);
+            setTimeout(onEnd, Math.max(0, (next - ctx.currentTime) * 1000));
+            return;
+          }
+          cur = pr.chords[Math.floor(n / 8) % pr.chords.length];
+          cur.n.forEach(function (m) { pad(m, next, 8 * beat); });
+          bass(cur.r, next, 8 * beat);
+        }
+        if (Math.random() < pr.bell) {
+          var m = cur.n[Math.floor(Math.random() * cur.n.length)] + (Math.random() < .5 ? 24 : 12);
+          bell(m, next + Math.random() * .15 * beat, .03 + Math.random() * .05);
+        }
+        n++; next += beat;
+      }
+    }
+    sched(); timer = setInterval(sched, 300);
+    return {
+      stop: function () {
+        clearInterval(timer); done = true;
+        var t = ctx.currentTime;
+        if (tg.gain.cancelAndHoldAtTime) tg.gain.cancelAndHoldAtTime(t); else { tg.gain.cancelScheduledValues(t); tg.gain.setValueAtTime(Math.max(tg.gain.value, .0001), t); }
+        tg.gain.exponentialRampToValueAtTime(.0001, t + 1.4);
+        setTimeout(function () { try { ns.stop(); lfo.stop(); } catch (e) {} try { tg.disconnect(); } catch (e) {} }, 1700);
+      }
+    };
+  }
+
+  /* ---------- player ---------- */
+  var np = $('np'), art = $('art'), pp = $('pp'), cd = $('cd'), seek = $('seek'), cur = $('cur'), dur = $('dur'), listEl = $('list'), volEl = $('vol'), shufEl = $('shuf');
+  var seeking = false, rampT = null;
+  function fmt(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
+
+  function ui() {
+    var t = TRACKS[P.i] || {};
+    np.textContent = t.title || '\u2014'; art.textContent = t.artist || '';
+    pp.textContent = P.on ? 'pause' : 'play';
+    cd.classList.toggle('off', !P.on);
+    seek.disabled = !t.file;
+    for (var k = 0; k < listEl.children.length; k++) listEl.children[k].classList.toggle('on', k === P.i);
+    try { if (navigator.mediaSession && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || '' }); } catch (e) {}
+  }
+  function ramp(ms) {
+    clearInterval(rampT); var t0 = Date.now(); P.audio.volume = 0;
+    rampT = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / ms); P.audio.volume = P.vol * k; if (k >= 1) clearInterval(rampT); }, 60);
+  }
+  function stopCurrent() {
+    clearInterval(rampT);
+    try { P.audio.pause(); } catch (e) {}
+    if (P.gen) { P.gen.stop(); P.gen = null; }
+  }
+  function fail() { P.fails++; if (P.fails < TRACKS.length) { nextTrack(); } else { P.on = false; ui(); } }
+  function load(i) {
+    stopCurrent(); P.i = i; P.genEl = 0;
+    var t = TRACKS[i];
+    if (t.file) {
+      P.audio.src = t.file;
+      var pr;
+      try { pr = P.audio.play(); } catch (e) { fail(); return; }
+      ramp(P.started && P.fails === 0 && i === 0 ? 5000 : 1800);
+      P.on = true;
+      if (pr && pr.then) pr.then(function () { P.fails = 0; ui(); }, function () { fail(); });
+    } else if (t.gen && PRESETS[t.gen] && ensureCtx()) {
+      try { P.ctx.resume(); } catch (e) {}
+      P.gen = makeGen(PRESETS[t.gen], function () { nextTrack(); });
+      P.on = true; P.fails = 0;
+    } else { fail(); return; }
+    ui();
+  }
+  function pick(dir) {
+    var n = TRACKS.length; if (n < 2) return P.i;
+    if (P.shuffle && dir > 0) { var j; do { j = Math.floor(Math.random() * n); } while (j === P.i); return j; }
+    return (P.i + dir + n) % n;
+  }
+  function nextTrack() { load(pick(1)); }
+  function prevTrack() {
+    if (TRACKS[P.i].file && P.audio.currentTime > 3) { P.audio.currentTime = 0; return; }
+    load(pick(-1));
+  }
+  function toggle() {
+    if (!P.started) return;
+    var t = TRACKS[P.i];
+    if (P.on) { P.on = false; if (t.file) P.audio.pause(); else if (P.ctx) P.ctx.suspend(); }
+    else {
+      P.on = true;
+      if (t.file) { var p = P.audio.play(); if (p && p.catch) p.catch(function () { P.on = false; ui(); }); }
+      else if (P.ctx) P.ctx.resume();
+    }
+    ui();
+  }
+  function applyVol() {
+    if (!rampT || P.audio.volume > 0) { try { P.audio.volume = P.vol; } catch (e) {} }
+    if (P.out) P.out.gain.setTargetAtTime(P.vol * .9, P.ctx.currentTime, .1);
+  }
+
+  TRACKS.forEach(function (t, k) {
+    var li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), tt = document.createElement('span');
+    b.type = 'button'; n.className = 'n'; tt.className = 'tt';
+    n.textContent = (k < 9 ? '0' : '') + (k + 1);
+    tt.textContent = t.title + (t.artist ? ' \u2014 ' + t.artist : '');
+    b.appendChild(n); b.appendChild(tt); li.appendChild(b); listEl.appendChild(li);
+    b.onclick = function () { if (!P.started) return; P.fails = 0; load(k); };
+  });
+  $('prev').onclick = function () { if (P.started) prevTrack(); };
+  $('nx').onclick = function () { if (P.started) { P.fails = 0; nextTrack(); } };
+  pp.onclick = toggle;
+  shufEl.onclick = function () { P.shuffle = !P.shuffle; shufEl.setAttribute('aria-pressed', String(P.shuffle)); };
+  volEl.oninput = function () { P.vol = volEl.value / 100; applyVol(); };
+  seek.oninput = function () { seeking = true; var d = P.audio.duration; if (isFinite(d)) cur.textContent = fmt(seek.value / 1000 * d); };
+  seek.onchange = function () { var d = P.audio.duration; if (isFinite(d) && d > 0) P.audio.currentTime = seek.value / 1000 * d; seeking = false; };
+  P.audio.addEventListener('ended', function () { P.fails = 0; nextTrack(); });
+  P.audio.addEventListener('error', function () { if (P.started && TRACKS[P.i] && TRACKS[P.i].file) fail(); });
+  setInterval(function () {
+    var t = TRACKS[P.i]; if (!t || !P.started) return;
+    if (t.file) {
+      var d = P.audio.duration, c = P.audio.currentTime;
+      if (!seeking) { cur.textContent = fmt(c); if (isFinite(d) && d > 0) { dur.textContent = fmt(d); seek.value = Math.round(c / d * 1000); } }
+    } else {
+      if (P.on) P.genEl += .5;
+      cur.textContent = fmt(P.genEl); dur.textContent = '\u221e'; seek.value = 0;
+    }
+  }, 500);
+  try {
+    var ms = navigator.mediaSession;
+    if (ms) {
+      ms.setActionHandler('play', function () { if (!P.on) toggle(); });
+      ms.setActionHandler('pause', function () { if (P.on) toggle(); });
+      ms.setActionHandler('nexttrack', function () { nextTrack(); });
+      ms.setActionHandler('previoustrack', function () { prevTrack(); });
+    }
+  } catch (e) {}
+  ui();
+
+  /* ---------- gate ---------- */
+  var gate = $('gate'), btn = $('enter'), site = $('site'), visitors = $('visitors'), tk = $('tk'), entered = false;
+  function pad2(v) { return (v < 10 ? '0' : '') + v; }
+  try { setTimeout(function () { btn.focus(); }, 50); } catch (e) {}
+  btn.onclick = function () {
+    if (entered) return; entered = true; P.started = true;
+    ensureCtx();
+    load(P.i);
+    gate.classList.add('out');
+    site.inert = false; site.removeAttribute('inert');
+    if (!visitors.dataset.off) visitors.hidden = false;
+    var t0 = Date.now();
+    setInterval(function () {
+      var s = Math.floor((Date.now() - t0) / 1000);
+      tk.textContent = pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60);
+    }, 1000);
+    if (!reduce) { running = true; loop(); }
+    window.scrollTo(0, 0);
+    setTimeout(function () { gate.hidden = true; }, 2600);
+  };
+
+  /* ---------- copy ---------- */
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var t = b.getAttribute('data-copy'), old = b.textContent;
+      function ok() { b.textContent = 'copied'; setTimeout(function () { b.textContent = old; }, 1500); }
+      function sel() { var r = document.createRange(); r.selectNodeContents(b.previousElementSibling); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      try { navigator.clipboard.writeText(t).then(ok, sel); } catch (e) { sel(); }
+    };
+  });
+
+  /* ---------- optional Spotify embed ---------- */
+  (function () {
+    var m = /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track)\/([A-Za-z0-9]{10,40})/.exec(String(CONFIG.spotify || ''));
+    if (!m) return;
+    var f = document.createElement('iframe');
+    f.src = 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0';
+    f.width = '100%'; f.height = m[1] === 'track' ? '152' : '352'; f.title = 'Spotify player'; f.style.border = '0';
+    f.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'); f.setAttribute('loading', 'lazy');
+    $('spot-body').appendChild(f); $('spot').hidden = false;
+  })();
+
+  /* ---------- anonymous message ---------- */
+  (function () {
+    var form = $('msg-form'), ta = $('msg'), cnt = $('cnt'), st = $('stat'), send = $('send'), bc = $('botcheck');
+    ta.addEventListener('input', function () { cnt.textContent = ta.value.length + '/600'; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = ta.value.trim();
+      if (text.length < 2) { st.textContent = 'write something first.'; return; }
+      if (bc.checked) { st.textContent = 'sent.'; ta.value = ''; return; }
+      var url = String(CONFIG.inbox || '').trim();
+      if (!/^https:\/\//.test(url)) { st.textContent = "the inbox isn't connected yet."; return; }
+      var last = 0;
+      try { last = Number(localStorage.getItem('r98_last') || 0); } catch (err) {}
+      if (Date.now() - last < 60000) { st.textContent = 'one at a time. try again in a minute.'; return; }
+      send.disabled = true; st.textContent = 'sending...';
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'anonymous', content: text, allowed_mentions: { parse: [] } })
+      }).then(function (r) { return { ok: r.ok }; }).then(function (j) {
+        if (j && j.ok) {
+          st.textContent = 'sent. it arrived with no name on it.'; ta.value = ''; cnt.textContent = '0/600';
+          try { localStorage.setItem('r98_last', String(Date.now())); } catch (err) {}
+        } else { st.textContent = "couldn't send that. try again later."; }
+      }).catch(function () { st.textContent = "couldn't send that. try again later."; })
+        .then(function () { send.disabled = false; });
+    });
+  })();
+
+  /* ---------- visitor counter ---------- */
+  var el = $('count');
+  function none() { visitors.hidden = true; visitors.dataset.off = '1'; }
+  function show(n) { el.textContent = String(n).padStart(5, '0'); }
+  var gc = String(CONFIG.goatcounter || '').trim().toLowerCase();
+  if (/^[a-z0-9][a-z0-9-]{0,40}$/.test(gc)) {
+    // real count: GoatCounter records each visit and serves the total
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://' + gc + '.goatcounter.com/count');
+    document.head.appendChild(s);
+    var to = setTimeout(none, 10000);
+    fetch('https://' + gc + '.goatcounter.com/counter/TOTAL.json')
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(to); var v = j && j.count != null ? String(j.count).replace(/\D/g, '') : ''; if (v) show(v); else none(); })
+      .catch(function () { clearTimeout(to); none(); });
+    return;
+  }
+  if (!window.claude || !window.claude.use) { none(); return; }
+  // inside claude.ai: one small document per person who can write
+  var timeout = setTimeout(none, 10000);
+  Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
+    var db = r[0], user = r[1];
+    if (!db) { clearTimeout(timeout); none(); return; }
+    db.collection('visitors').onSnapshot(function (snap) {
+      if (snap.metadata && snap.metadata.fromCache && snap.size === 0) return;
+      clearTimeout(timeout); show(snap.size);
+    }, function () { clearTimeout(timeout); none(); });
+    if (!user) return;
+    return user.id().then(function (id) {
+      if (!id) return;
+      return user.can('data.write').then(function (can) {
+        if (can === false) return;
+        var ref = db.doc('visitors/' + id);
+        return ref.get().then(function (s) { if (!s.exists) return ref.set({ firstSeen: Date.now() }); });
+      });
+    });
+  }).catch(function () {});
+})();
+</script>
+
+</body>
+</html>
